@@ -1,3 +1,4 @@
+import os
 from apiflask import APIFlask
 from apiflaskdemo.project.models import db, Alumno, User
 from apiflaskdemo.project.blueprints import abc_alumnos
@@ -15,7 +16,6 @@ def create_app():
     # Se incializa la conexión entre SQLALchemy y la base de datos
     db.init_app(app) 
     
-    @app.before_first_request
     def crea_bases():
         '''Función encargada de verificar que exista una base de datos  con
            las tablas de alumnos y de usuarios pobladas correctamente. 
@@ -39,7 +39,7 @@ def create_app():
             if not User.query.filter_by(username="admin").first():
                 user = User(username='admin',
                            email='example@example.com',
-                           password='admin', 
+                           password=os.environ.get("DEMO_ADMIN_PASSWORD", "dev-only-not-a-secret"), 
                            active=True)
                 db.session.add(user)
                 db.session.commit()
@@ -48,5 +48,8 @@ def create_app():
     app.register_blueprint(abc_alumnos, url_prefix='/api')
     app.register_blueprint(auth_bp, url_prefix='/auth')
     
+    with app.app_context():
+        crea_bases()
+
     #Regresa la aplicación
     return app
