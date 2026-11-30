@@ -5,7 +5,7 @@ persona tiene permiso para lo que pide. Son dos preguntas distintas y cada
 una tiene su respuesta de error en HTTP (HyperText Transfer Protocol, el
 protocolo de la web):
 
-- 401 (no autenticado): no sabemos quién eres.
+- 401 (no autenticado): necesitas iniciar sesión.
 - 403 (no autorizado): sabemos quién eres, pero no tienes permiso.
 
 Aquí la «identidad» llega en el encabezado ``X-Usuario-Demo`` y cualquiera
@@ -54,7 +54,7 @@ def descontinuar():
     """Acción protegida: primero se autentica y después se autoriza."""
     nombre = quien_pide()
     if nombre is None:
-        return jsonify(error="No autenticado: no sabemos quién eres."), 401
+        return jsonify(error="Necesitas iniciar sesión."), 401
     if not puede_descontinuar(nombre):
         return jsonify(error=f"No autorizado: {nombre} no tiene el rol admin."), 403
     return jsonify(mensaje=f"{nombre} puede descontinuar refacciones.")
