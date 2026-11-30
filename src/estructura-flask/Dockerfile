@@ -1,4 +1,4 @@
-FROM python
+FROM python:3.15-slim-trixie
 RUN mkdir /demo
 RUN pip install --upgrade pip
 RUN pip install virtualenv
