@@ -7,15 +7,17 @@ Quién puede qué (con la sesión de Flask-Login del paso 3):
 - Dar de alta y descontinuar: solo «admin»; «personal» recibe 403.
 """
 
+from decimal import Decimal
+
 from flask import Blueprint, abort, flash, redirect, render_template, url_for
 from flask_wtf import FlaskForm
-from wtforms import DecimalField, IntegerField, StringField, SubmitField
+from wtforms import DecimalField, IntegerField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, InputRequired, Length, NumberRange
 
 from catalogo.autenticacion.paso3_flask_login import rol_requerido
 from catalogo.extensiones import db
 from catalogo.productos import servicios
-from catalogo.productos.modelo import DatosInvalidos, Producto
+from catalogo.productos.modelo import CATEGORIAS, DatosInvalidos, Producto
 from catalogo.usuarios.modelo import ADMIN, PERSONAL
 
 bp = Blueprint("web_productos", __name__)
@@ -29,7 +31,10 @@ class FormularioEdicion(FlaskForm):
     precio = DecimalField(
         "Precio",
         places=2,
-        validators=[InputRequired(OBLIGATORIO), NumberRange(min=0, message="Debe ser 0 o mayor.")],
+        validators=[
+            InputRequired(OBLIGATORIO),
+            NumberRange(min=Decimal("0.01"), message="El precio debe ser mayor que cero."),
+        ],
     )
     existencias = IntegerField(
         "Existencias",
@@ -45,7 +50,7 @@ class FormularioAlta(FormularioEdicion):
         "Identificador", validators=[DataRequired(OBLIGATORIO), Length(max=20)]
     )
     nombre = StringField("Nombre", validators=[DataRequired(OBLIGATORIO), Length(max=120)])
-    categoria = StringField("Categoría", validators=[DataRequired(OBLIGATORIO), Length(max=60)])
+    categoria = SelectField("Categoría", choices=list(CATEGORIAS))
 
 
 class FormularioConfirmacion(FlaskForm):

@@ -1,9 +1,20 @@
 # Catálogo de refacciones (py221 · Flask 3)
 
 Aplicación de ejemplo del curso *Introducción a desarrollo web con Flask*:
-el catálogo de refacciones de un taller de bicicletas. Cada refacción tiene
-identificador, nombre, categoría, estado (`activo` o `descontinuado`), precio
-y existencias.
+el catálogo de refacciones de un taller de bicicletas. Cada refacción tiene:
+
+| Campo | Tipo y regla |
+|---|---|
+| `identificador` | Texto único; el prefijo indica la categoría (`FRE-`, `TRA-`, `RUE-`, `ILU-`) |
+| `nombre` | Texto |
+| `categoria` | Una de `frenos`, `transmision`, `ruedas`, `iluminacion` |
+| `estado` | Uno de `disponible`, `agotado`, `descontinuado` |
+| `precio` | Decimal mayor que cero; en JSON viaja como texto (`"189.00"`) |
+| `existencias` | Entero mayor o igual a cero |
+
+Regla del estado: `disponible` y `agotado` se calculan solos a partir de las
+existencias (0 es `agotado`; 1 o más, `disponible`) cada vez que cambian.
+`descontinuado` es una decisión explícita del rol `admin` y es definitiva.
 
 - Consultar el catálogo es público.
 - El rol `personal` edita precio y existencias.
@@ -47,7 +58,7 @@ dice qué variable falta. La base SQLite queda en `instance/catalogo.db`.
 | Método y ruta | Quién | Respuesta |
 |---|---|---|
 | `POST /api/token` (formulario: `grant_type=password`, `username`, `password`) | cualquiera con credenciales | token de acceso |
-| `GET /api/productos` (`?categoria=`, `?estado=`) | público | lista |
+| `GET /api/productos` (`?categoria=`, `?estado=`; valores no válidos dan 400) | público | lista |
 | `GET /api/productos/<id>` | público | refacción |
 | `POST /api/productos` | ámbito `catalogo:administrar` (admin) | 201 |
 | `PATCH /api/productos/<id>` (solo `precio`, `existencias`) | ámbito `catalogo:editar` (personal y admin) | refacción |

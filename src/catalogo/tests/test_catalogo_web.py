@@ -45,7 +45,7 @@ def test_personal_que_intenta_descontinuar_recibe_403(navegador_personal, refacc
 
     # Verificar
     assert respuesta.status_code == 403
-    assert db.session.get(Producto, refaccion.id).estado == "activo"
+    assert db.session.get(Producto, refaccion.id).estado == "disponible"
 
 
 def test_anonimo_que_intenta_descontinuar_va_a_iniciar_sesion(cliente, refaccion):
@@ -64,9 +64,9 @@ def test_admin_da_de_alta_refaccion_desde_el_formulario(navegador_admin):
     navegador_admin.post(
         "/productos/nuevo",
         data={
-            "identificador": "LLA-001",
+            "identificador": "RUE-001",
             "nombre": "Cámara de aire",
-            "categoria": "llantas",
+            "categoria": "ruedas",
             "precio": "95.00",
             "existencias": "40",
         },
@@ -102,3 +102,11 @@ def test_alta_de_usuario_con_contrasena_corta_muestra_el_error(navegador_admin):
     )
 
     assert "al menos 12 caracteres" in respuesta.get_data(as_text=True)
+
+
+def test_editar_con_precio_cero_muestra_el_error(navegador_personal, refaccion):
+    respuesta = navegador_personal.post(
+        f"/productos/{refaccion.id}/editar", data={"precio": "0", "existencias": "5"}
+    )
+
+    assert "El precio debe ser mayor que cero." in respuesta.get_data(as_text=True)

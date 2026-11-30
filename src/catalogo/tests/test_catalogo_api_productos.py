@@ -5,7 +5,7 @@ import pytest
 NUEVA = {
     "identificador": "TRA-001",
     "nombre": "Cadena de 11 velocidades",
-    "categoria": "transmisión",
+    "categoria": "transmision",
     "precio": "420.00",
     "existencias": 12,
 }
@@ -20,7 +20,7 @@ def test_listar_catalogo_sin_token_devuelve_las_refacciones(cliente, refaccion):
 
 
 def test_listar_por_categoria_filtra(cliente, refaccion):
-    respuesta = cliente.get("/api/productos?categoria=llantas")
+    respuesta = cliente.get("/api/productos?categoria=ruedas")
 
     assert respuesta.get_json() == []
 
@@ -63,7 +63,12 @@ def test_alta_como_personal_devuelve_403(cliente, encabezado_personal):
     ("cambios", "mensaje"),
     [
         ({"precio": "barato"}, "El precio debe ser un número, por ejemplo 249.90."),
-        ({"precio": -1}, "El precio no puede ser negativo."),
+        ({"precio": -1}, "El precio debe ser mayor que cero."),
+        ({"precio": "0.00"}, "El precio debe ser mayor que cero."),
+        (
+            {"categoria": "llantas"},
+            "Categoría desconocida: llantas. Usa una de: frenos, transmision, ruedas, iluminacion.",
+        ),
         ({"existencias": 2.5}, "Las existencias deben ser un número entero."),
         ({"existencias": -3}, "Las existencias no pueden ser negativas."),
         ({"identificador": "X"}, "Faltan campos: nombre, categoria, precio, existencias."),
@@ -71,6 +76,8 @@ def test_alta_como_personal_devuelve_403(cliente, encabezado_personal):
     ids=[
         "precio-texto",
         "precio-negativo",
+        "precio-cero",
+        "categoria-desconocida",
         "existencias-decimal",
         "existencias-negativas",
         "faltan-campos",
@@ -146,3 +153,59 @@ def test_refaccion_descontinuada_ya_no_se_edita(cliente, refaccion, encabezado_a
     )
 
     assert respuesta.get_json() == {"error": "La refacción está descontinuada y ya no se edita."}
+
+
+def test_listar_con_categoria_desconocida_devuelve_400(cliente):
+    respuesta = cliente.get("/api/productos?categoria=llantas")
+
+    assert respuesta.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("existencias", "estado_esperado"),
+    [(0, "agotado"), (12, "disponible")],
+    ids=["sin-existencias-agotado", "con-existencias-disponible"],
+)
+def test_alta_calcula_el_estado_segun_existencias(
+    cliente, encabezado_admin, existencias, estado_esperado
+):
+    # Ejecutar
+    respuesta = cliente.post(
+        "/api/productos", json={**NUEVA, "existencias": existencias}, headers=encabezado_admin
+    )
+
+    # Verificar
+    assert respuesta.get_json()["estado"] == estado_esperado
+
+
+def test_dejar_existencias_en_cero_marca_agotado(cliente, refaccion, encabezado_personal):
+    respuesta = cliente.patch(
+        f"/api/productos/{refaccion.id}", json={"existencias": 0}, headers=encabezado_personal
+    )
+
+    assert respuesta.get_json()["estado"] == "agotado"
+
+
+def test_reponer_existencias_vuelve_a_disponible(cliente, refaccion, encabezado_personal):
+    # Preparar
+    cliente.patch(
+        f"/api/productos/{refaccion.id}", json={"existencias": 0}, headers=encabezado_personal
+    )
+
+    # Ejecutar
+    respuesta = cliente.patch(
+        f"/api/productos/{refaccion.id}", json={"existencias": 5}, headers=encabezado_personal
+    )
+
+    # Verificar
+    assert respuesta.get_json()["estado"] == "disponible"
+
+
+def test_listar_por_estado_agotado_filtra(cliente, refaccion, encabezado_personal):
+    cliente.patch(
+        f"/api/productos/{refaccion.id}", json={"existencias": 0}, headers=encabezado_personal
+    )
+
+    respuesta = cliente.get("/api/productos?estado=agotado")
+
+    assert [p["identificador"] for p in respuesta.get_json()] == ["FRE-001"]

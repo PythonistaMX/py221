@@ -15,18 +15,49 @@ from catalogo.errores import DatosInvalidos
 from catalogo.extensiones import db
 
 
-class Estado(StrEnum):
-    """Estados posibles de una refacción. Se guardan como texto."""
+class Categoria(StrEnum):
+    """Categorías del catálogo. Se guardan como texto, sin acentos."""
 
-    ACTIVO = "activo"
+    FRENOS = "frenos"
+    TRANSMISION = "transmision"
+    RUEDAS = "ruedas"
+    ILUMINACION = "iluminacion"
+
+
+class Estado(StrEnum):
+    """Estados posibles de una refacción. Se guardan como texto.
+
+    Regla, pensada para que no haya dos fuentes de verdad:
+
+    - «disponible» y «agotado» no se escriben a mano: se calculan a partir
+      de las existencias cada vez que cambian (ver ``estado_segun_existencias``).
+      Con 0 existencias, la refacción está agotada; con 1 o más, disponible.
+    - «descontinuado» sí es una decisión explícita (solo del rol «admin») y
+      es definitiva: una refacción descontinuada ya no cambia de estado.
+    """
+
+    DISPONIBLE = "disponible"
+    AGOTADO = "agotado"
     DESCONTINUADO = "descontinuado"
 
 
-ACTIVO = Estado.ACTIVO
+DISPONIBLE = Estado.DISPONIBLE
+AGOTADO = Estado.AGOTADO
 DESCONTINUADO = Estado.DESCONTINUADO
 ESTADOS = tuple(Estado)
+CATEGORIAS = tuple(Categoria)
 
-__all__ = ["ACTIVO", "DESCONTINUADO", "ESTADOS", "DatosInvalidos", "Estado", "Producto"]
+__all__ = [
+    "AGOTADO",
+    "CATEGORIAS",
+    "DESCONTINUADO",
+    "DISPONIBLE",
+    "ESTADOS",
+    "Categoria",
+    "DatosInvalidos",
+    "Estado",
+    "Producto",
+]
 
 
 class Producto(db.Model):
@@ -35,14 +66,14 @@ class Producto(db.Model):
     __tablename__ = "productos"
     __table_args__ = (
         CheckConstraint("existencias >= 0", name="existencias_no_negativas"),
-        CheckConstraint("precio >= 0", name="precio_no_negativo"),
+        CheckConstraint("precio > 0", name="precio_positivo"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     identificador: Mapped[str] = mapped_column(String(20), unique=True)
     nombre: Mapped[str] = mapped_column(String(120))
-    categoria: Mapped[str] = mapped_column(String(60))
-    estado: Mapped[str] = mapped_column(String(20), default=Estado.ACTIVO)
+    categoria: Mapped[str] = mapped_column(String(20))
+    estado: Mapped[str] = mapped_column(String(20), default=Estado.DISPONIBLE)
     precio: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     existencias: Mapped[int] = mapped_column(default=0)
 
@@ -56,7 +87,7 @@ class Producto(db.Model):
             "id": self.id,
             "identificador": self.identificador,
             "nombre": self.nombre,
-            "categoria": self.categoria,
+            "categoria": str(self.categoria),
             "estado": str(self.estado),
             "precio": f"{self.precio:.2f}",
             "existencias": self.existencias,
@@ -66,15 +97,18 @@ class Producto(db.Model):
 def leer_precio(valor) -> Decimal:
     """Convierte el precio recibido en un ``Decimal`` con dos decimales.
 
-    Si el valor no es un número o es negativo, lanza ``DatosInvalidos`` con
-    un mensaje que explica qué se esperaba.
+    Una refacción siempre cuesta algo: si el valor no es un número, o es
+    cero o negativo, lanza ``DatosInvalidos`` con un mensaje que explica qué
+    se esperaba.
     """
     try:
         precio = Decimal(str(valor)).quantize(Decimal("0.01"))
     except (InvalidOperation, ValueError):
         raise DatosInvalidos("El precio debe ser un número, por ejemplo 249.90.") from None
-    if precio < 0:
-        raise DatosInvalidos("El precio no puede ser negativo.")
+    if not precio.is_finite():
+        raise DatosInvalidos("El precio debe ser un número, por ejemplo 249.90.")
+    if precio <= 0:
+        raise DatosInvalidos("El precio debe ser mayor que cero.")
     return precio
 
 
@@ -89,3 +123,27 @@ def leer_existencias(valor) -> int:
     if valor < 0:
         raise DatosInvalidos("Las existencias no pueden ser negativas.")
     return valor
+
+
+def leer_categoria(valor) -> Categoria:
+    """Convierte el texto recibido en una ``Categoria``.
+
+    Si no es una de las cuatro categorías, lanza ``DatosInvalidos`` con la
+    lista de las permitidas.
+    """
+    try:
+        return Categoria(str(valor).strip())
+    except ValueError:
+        permitidas = ", ".join(CATEGORIAS)
+        raise DatosInvalidos(f"Categoría desconocida: {valor}. Usa una de: {permitidas}.") from None
+
+
+def estado_segun_existencias(estado_actual: str | None, existencias: int) -> Estado:
+    """Calcula el estado que corresponde a unas existencias.
+
+    Un descontinuado sigue descontinuado. Si no, 0 existencias quiere decir
+    «agotado» y 1 o más, «disponible». Nunca falla.
+    """
+    if estado_actual == DESCONTINUADO:
+        return DESCONTINUADO
+    return AGOTADO if existencias == 0 else DISPONIBLE
