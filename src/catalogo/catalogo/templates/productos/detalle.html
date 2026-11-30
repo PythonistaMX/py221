@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}{{ producto.nombre }}{% endblock %}
+{% block contenido %}
+  <h1>{{ producto.nombre }}</h1>
+  <dl>
+    <dt>Identificador</dt><dd>{{ producto.identificador }}</dd>
+    <dt>Categoría</dt><dd>{{ producto.categoria }}</dd>
+    <dt>Estado</dt><dd>{{ producto.estado }}</dd>
+    <dt>Precio</dt><dd>{{ "%.2f"|format(producto.precio) }}</dd>
+    <dt>Existencias</dt><dd>{{ producto.existencias }}</dd>
+  </dl>
+  {% if current_user.is_authenticated and producto.estado != "descontinuado" %}
+    <p><a href="{{ url_for('web_productos.editar', producto_id=producto.id) }}">Editar precio y existencias</a></p>
+    {% if current_user.es_admin %}
+      <form action="{{ url_for('web_productos.descontinuar', producto_id=producto.id) }}" method="post">
+        {{ formulario.hidden_tag() }}
+        {{ formulario.enviar() }}
+      </form>
+    {% endif %}
+  {% endif %}
+{% endblock %}

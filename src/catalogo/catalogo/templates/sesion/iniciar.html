@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "_campos.html" import campos %}
+{% block contenido %}
+  <h1>Iniciar sesión</h1>
+  <form method="post">{{ campos(formulario) }}</form>
+{% endblock %}
