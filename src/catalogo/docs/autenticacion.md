@@ -99,7 +99,8 @@ sequenceDiagram
 ## Paso 4 · Emitir y verificar el token de acceso JWT (D5)
 
 Módulo `paso4_token_de_acceso.py`. JWT significa JSON Web Token. La firma usa
-`JWT_SECRET_KEY` con HS256 y el token vence a los 15 minutos.
+`JWT_SECRET_KEY` con HS256. El token vence a los 15 minutos por omisión;
+`FLASK_JWT_DURACION_SEGUNDOS` cambia ese tiempo (en clase, 5 segundos).
 
 ```mermaid
 flowchart TD

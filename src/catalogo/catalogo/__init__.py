@@ -6,6 +6,7 @@ configuración del entorno, conecta las extensiones y registra los
 """
 
 import os
+from datetime import timedelta
 
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
@@ -15,13 +16,13 @@ from catalogo.extensiones import csrf, db, gestor_de_acceso
 
 
 class ConfiguracionIncompleta(RuntimeError):
-    """Falta una clave obligatoria en las variables de entorno."""
+    """Falta una variable de entorno obligatoria o su valor no es válido."""
 
 
 def cargar_configuracion(app: Flask, entorno: str, ajustes: dict | None) -> None:
     """Carga la clase del entorno, luego las variables ``FLASK_*`` y los ajustes.
 
-    Fuera de pruebas, si falta ``SECRET_KEY`` o ``JWT_SECRET_KEY`` lanza
+    Siempre valida ``FLASK_JWT_DURACION_SEGUNDOS``. Fuera de pruebas, si falta ``SECRET_KEY`` o ``JWT_SECRET_KEY`` lanza
     ``ConfiguracionIncompleta`` con el nombre exacto de la variable: es
     mejor no arrancar que firmar cookies o tokens con una clave vacía.
     """
@@ -32,12 +33,29 @@ def cargar_configuracion(app: Flask, entorno: str, ajustes: dict | None) -> None
     app.config.from_object(ENTORNOS[entorno])
     app.config.from_prefixed_env()
     app.config.update(ajustes or {})
+    app.config["JWT_DURACION"] = leer_duracion_del_token(app.config["JWT_DURACION_SEGUNDOS"])
     if not app.testing:
         faltan = [f"FLASK_{c}" for c in CLAVES_OBLIGATORIAS if not app.config.get(c)]
         if faltan:
             raise ConfiguracionIncompleta(
                 f"Faltan variables de entorno: {', '.join(faltan)}. Ver .env.example."
             )
+
+
+def leer_duracion_del_token(valor) -> timedelta:
+    """Convierte ``FLASK_JWT_DURACION_SEGUNDOS`` en la vida del token de acceso.
+
+    Flask lee la variable como número si puede (``"900"`` se vuelve 900).
+    Si no es un entero mayor que cero (por ejemplo ``0``, ``-5``, ``1.5``
+    o ``quince``), lanza ``ConfiguracionIncompleta`` nombrando la variable:
+    la aplicación no arranca con una duración sin sentido.
+    """
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor <= 0:
+        raise ConfiguracionIncompleta(
+            "FLASK_JWT_DURACION_SEGUNDOS debe ser un número entero de segundos mayor que "
+            f"cero (por ejemplo 900); se recibió {valor!r}."
+        )
+    return timedelta(seconds=valor)
 
 
 def registrar_errores(app: Flask) -> None:

@@ -9,8 +9,6 @@ se leen de variables de entorno con el prefijo ``FLASK_`` (por ejemplo,
 ``app.config.from_prefixed_env()``.
 """
 
-from datetime import timedelta
-
 
 class Base:
     """Valores comunes a todos los entornos."""
@@ -25,7 +23,10 @@ class Base:
 
     # Datos del token de acceso (JWT, JSON Web Token).
     JWT_EMISOR = "catalogo-py221"
-    JWT_DURACION = timedelta(minutes=15)
+    # Vida del token de acceso en segundos. Se cambia con la variable de
+    # entorno FLASK_JWT_DURACION_SEGUNDOS; en clase, bájala a 5 para ver
+    # cómo vence un token.
+    JWT_DURACION_SEGUNDOS = 900
 
     # Ruta de demostración del paso 0 (no tiene seguridad real).
     PASO0_DEMO = True

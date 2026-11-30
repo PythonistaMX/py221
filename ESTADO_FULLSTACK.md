@@ -59,8 +59,13 @@ Commits sobre `9b62ce4`, todos locales:
 - `4255433` este archivo de estado.
 - `80ca647` Producto según la actualización 2 (categorías, estados, precio > 0) y 29 pruebas nuevas.
 
-Verificación: `pytest` 180 pasan (50 previas + 130 de `src/catalogo`) en Python 3.13.18 y 3.15.2, con
-venv limpio desde `requirements.txt`; las 130 del catálogo pasan también con `-W error`. ruff limpio.
+- Siguiente commit (sobre `e13ed35`): vida del token de acceso configurable con
+  `FLASK_JWT_DURACION_SEGUNDOS` (entero > 0, por omisión 900; si no es válido, la app no arranca
+  y nombra la variable). Reloj sustituible `paso4_token_de_acceso.ahora_utc` para probar el
+  vencimiento sin esperar. Documentado en `.env.example` y README. 8 pruebas nuevas.
+
+Verificación: `pytest` 188 pasan (50 previas + 138 de `src/catalogo`) en Python 3.13.18 y 3.15.2, con
+venv limpio desde `requirements.txt`; las 138 del catálogo pasan también con `-W error`. ruff limpio.
 gitleaks sobre `9b62ce4..HEAD` y sobre el árbol: sin hallazgos (los 7 del historial antiguo son
 previos a la base).
 

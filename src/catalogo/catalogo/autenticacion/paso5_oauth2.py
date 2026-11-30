@@ -24,11 +24,12 @@ Respuestas de error, como indica el estándar:
 
 from functools import wraps
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 
 from catalogo.autenticacion.paso2_hash import CredencialesInvalidas, autenticar
 from catalogo.autenticacion.paso4_token_de_acceso import (
     TokenInvalido,
+    ambitos_para,
     emitir_token_para,
     verificar_token_de_la_app,
 )
@@ -68,13 +69,12 @@ def pedir_token():
     except CredencialesInvalidas as error:
         return error_oauth("invalid_grant", str(error), 400)
     pedidos = datos["scope"].split() if datos.get("scope") else None
-    token = emitir_token_para(usuario, pedidos)
-    carga = verificar_token_de_la_app(token)
+    duracion = current_app.config["JWT_DURACION"]
     return jsonify(
-        access_token=token,
+        access_token=emitir_token_para(usuario, pedidos),
         token_type="Bearer",
-        expires_in=int(carga["exp"] - carga["iat"]),
-        scope=carga["scope"],
+        expires_in=int(duracion.total_seconds()),
+        scope=" ".join(ambitos_para(usuario, pedidos)),
     )
 
 

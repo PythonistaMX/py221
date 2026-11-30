@@ -53,6 +53,21 @@ flask --app catalogo run --debug
 Sin `FLASK_SECRET_KEY` o `FLASK_JWT_SECRET_KEY`, la aplicación no arranca y
 dice qué variable falta. La base SQLite queda en `instance/catalogo.db`.
 
+### Cuánto dura el token de acceso
+
+`FLASK_JWT_DURACION_SEGUNDOS` fija cuántos segundos vive un token de acceso
+antes de vencer. Si no la defines, vale 900 (15 minutos). Debe ser un número
+entero mayor que cero; con otro valor (`0`, `-5`, `quince`) la aplicación no
+arranca y el mensaje nombra la variable.
+
+Para la clase: bájalo a 5 para ver expirar el token. Pide un token, espera
+unos segundos y vuelve a usarlo; la API responde 401 con «El token de acceso
+venció; pide uno nuevo.».
+
+```bash
+export FLASK_JWT_DURACION_SEGUNDOS=5
+```
+
 ## API
 
 | Método y ruta | Quién | Respuesta |

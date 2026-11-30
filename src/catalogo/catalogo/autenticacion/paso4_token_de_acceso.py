@@ -39,6 +39,15 @@ AMBITOS_POR_ROL = {
 }
 
 
+def ahora_utc() -> datetime:
+    """Devuelve la hora actual en UTC (tiempo universal coordinado).
+
+    Está en una función aparte para que las pruebas puedan sustituirla y
+    «adelantar el reloj» sin esperar de verdad.
+    """
+    return datetime.now(UTC)
+
+
 class TokenInvalido(Exception):
     """El token de acceso no sirve: vencido, alterado o mal formado."""
 
@@ -54,12 +63,13 @@ def emitir_token(
 ) -> str:
     """Crea y firma un token de acceso que vence después de ``duracion``.
 
-    ``ahora`` permite fijar el reloj en las pruebas. Si la clave está vacía,
+    ``ahora`` permite fijar el reloj en las pruebas; si no se da, se usa
+    ``ahora_utc()``. Si la clave está vacía,
     lanza ``ValueError``: firmar sin clave no protege nada.
     """
     if not clave:
         raise ValueError("Falta la clave para firmar el token de acceso.")
-    momento = ahora or datetime.now(UTC)
+    momento = ahora or ahora_utc()
     carga = {
         "sub": sujeto,
         "scope": " ".join(ambitos),
@@ -94,18 +104,25 @@ def verificar_token(token: str, *, clave: str, emisor: str) -> dict:
         raise TokenInvalido("El token de acceso está mal formado.") from None
 
 
+def ambitos_para(usuario: Usuario, ambitos_pedidos: list[str] | None = None) -> list[str]:
+    """Ámbitos que recibe un usuario: los de su rol, o menos si pide menos.
+
+    Nunca devuelve más ámbitos de los que el rol permite.
+    """
+    permitidos = AMBITOS_POR_ROL[usuario.rol]
+    return [a for a in permitidos if ambitos_pedidos is None or a in ambitos_pedidos]
+
+
 def emitir_token_para(usuario: Usuario, ambitos_pedidos: list[str] | None = None) -> str:
     """Emite el token de acceso de un usuario con la configuración de la app.
 
-    El token lleva los ámbitos del rol; si el cliente pide menos, se
-    entregan solo esos (nunca más de los que el rol permite).
+    Usa ``JWT_SECRET_KEY``, ``JWT_EMISOR`` y ``JWT_DURACION`` (esta última
+    sale de ``FLASK_JWT_DURACION_SEGUNDOS``).
     """
-    permitidos = AMBITOS_POR_ROL[usuario.rol]
-    ambitos = [a for a in permitidos if ambitos_pedidos is None or a in ambitos_pedidos]
     configuracion = current_app.config
     return emitir_token(
         str(usuario.id),
-        ambitos,
+        ambitos_para(usuario, ambitos_pedidos),
         clave=configuracion["JWT_SECRET_KEY"],
         emisor=configuracion["JWT_EMISOR"],
         duracion=configuracion["JWT_DURACION"],
