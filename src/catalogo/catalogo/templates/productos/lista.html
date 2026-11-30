@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Catálogo de refacciones</h1>
+  <table>
+    <thead>
+      <tr><th>Identificador</th><th>Nombre</th><th>Categoría</th><th>Estado</th><th>Precio</th><th>Existencias</th></tr>
+    </thead>
+    <tbody>
+      {% for producto in productos %}
+        <tr>
+          <td><a href="{{ url_for('web_productos.detalle', producto_id=producto.id) }}">{{ producto.identificador }}</a></td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ producto.categoria }}</td>
+          <td>{{ producto.estado }}</td>
+          <td>{{ "%.2f"|format(producto.precio) }}</td>
+          <td>{{ producto.existencias }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">El catálogo está vacío.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

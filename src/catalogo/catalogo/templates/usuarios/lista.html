@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_campos.html" import campos %}
+{% block contenido %}
+  <h1>Usuarios</h1>
+  <ul>
+    {% for usuario in usuarios %}
+      <li>{{ usuario.nombre_usuario }} ({{ usuario.rol }}){% if not usuario.activo %}, desactivado{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <h2>Alta</h2>
+  <form method="post">{{ campos(formulario) }}</form>
+{% endblock %}

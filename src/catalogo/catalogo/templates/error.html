@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Error {{ error.code }}{% endblock %}
+{% block contenido %}
+  <h1>{{ error.code }} · {{ error.name }}</h1>
+  {% if error.code == 403 %}
+    <p>Iniciaste sesión, pero tu rol no permite esta acción.</p>
+  {% else %}
+    <p>{{ error.description }}</p>
+  {% endif %}
+{% endblock %}

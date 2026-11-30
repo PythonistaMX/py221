@@ -1,0 +1,11 @@
+{# Muestra los campos de un formulario WTForms con sus errores. #}
+{% macro campos(formulario) %}
+  {{ formulario.hidden_tag() }}
+  {% for campo in formulario if campo.type not in ("CSRFTokenField", "SubmitField") %}
+    <p>
+      {{ campo.label }} {{ campo() }}
+      {% for error in campo.errors %}<strong>{{ error }}</strong>{% endfor %}
+    </p>
+  {% endfor %}
+  {% if formulario.enviar %}{{ formulario.enviar() }}{% endif %}
+{% endmacro %}

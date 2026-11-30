@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Catálogo de refacciones{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{{ url_for('web_productos.lista') }}">Catálogo</a>
+      {% if current_user.is_authenticated %}
+        {% if current_user.es_admin %}
+          | <a href="{{ url_for('web_productos.nuevo') }}">Nueva refacción</a>
+          | <a href="{{ url_for('web_usuarios.administrar') }}">Usuarios</a>
+        {% endif %}
+        | {{ current_user.nombre_usuario }} ({{ current_user.rol }})
+        <form action="{{ url_for('sesion.cerrar') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Cerrar sesión</button>
+        </form>
+      {% else %}
+        | <a href="{{ url_for('sesion.iniciar') }}">Iniciar sesión</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for mensaje in get_flashed_messages() %}
+      <p role="status">{{ mensaje }}</p>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>
