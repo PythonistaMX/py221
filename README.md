@@ -2,25 +2,24 @@
 
 # py221 Introducción a desarrollo web con Flask
 
-## Temario:
+## Temario
 
-* Introducción a HTTP.
-* El "¡Hola, mundo!" de Flask.
-* Flask a detalle.
-* Introducción a Jinja 2.
-* El formato JSON en Flask.
-* Ejemplos de JSON y Jinja 2.
-* Gestión de formas.
-* Funcionalidades de Flask.
-* Funciones de error.
-* Ejemplo: Una aplicación web simple.
-* La extensión Flask_Bootstrap.
-* Ejemplo: Un servidor de API REST.
-* Ejemplo: Cliente del servidor API REST.
-* La extensión Flask-SQLAlchemy.
-* Ejemplo: Un servidor de API REST con SQLAlchemy.
-* El shell de Flask.
-* Control de acceso.
+El curso vigente se recorre en estos cuadernos, en este orden:
+
+1. [Introducción a HTTP](01_introduccion_a_http.ipynb)
+2. [Primera aplicación Flask y reglas de URL](02_primera_aplicacion_flask_y_reglas_de_url.ipynb)
+3. [Plantillas Jinja](03_plantillas_jinja.ipynb)
+4. [JSON con Flask](04_json_con_flask.ipynb)
+5. [Formularios, petición, redirección y errores](05_formularios_peticion_redireccion_y_errores.ipynb)
+6. [API REST con MethodView](06_api_rest_con_methodview.ipynb)
+7. [Flask-SQLAlchemy 3](07_flask_sqlalchemy.ipynb)
+8. [API con persistencia](08_api_con_persistencia.ipynb)
+9. [Blueprints, configuración y CLI](09_blueprints_configuracion_y_cli.ipynb)
+10. [Autenticación desde cero y Flask-Login](10_autenticacion_desde_cero_y_flask_login.ipynb)
+11. [Tokens, JWT y OAuth 2.0](11_tokens_jwt_y_oauth2.ipynb)
+12. [Pruebas](12_pruebas.ipynb)
+
+Los cuadernos de la versión anterior están en [legado/](legado/) y no forman parte del curso vigente.
 
 ## Entorno de trabajo
 
