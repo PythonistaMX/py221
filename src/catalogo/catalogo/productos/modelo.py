@@ -15,7 +15,6 @@ from catalogo.errores import DatosInvalidos
 from catalogo.extensiones import db
 
 
-
 class Estado(StrEnum):
     """Estados posibles de una refacción. Se guardan como texto."""
 

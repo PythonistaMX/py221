@@ -18,7 +18,6 @@ from sqlalchemy.orm import Mapped, mapped_column
 from catalogo.extensiones import db
 
 
-
 class Rol(StrEnum):
     """Roles posibles de un usuario. Se guardan como texto."""
 
