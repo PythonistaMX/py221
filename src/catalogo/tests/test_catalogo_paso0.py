@@ -33,3 +33,9 @@ def test_descontinuar_como_personal_explica_que_falta_el_rol(cliente):
     respuesta = cliente.post("/paso0/descontinuar", headers={"X-Usuario-Demo": "beto"})
 
     assert respuesta.get_json() == {"error": "No autorizado: beto no tiene el rol admin."}
+
+
+def test_descontinuar_sin_identidad_pide_iniciar_sesion(cliente):
+    respuesta = cliente.post("/paso0/descontinuar")
+
+    assert respuesta.get_json() == {"error": "Necesitas iniciar sesión."}

@@ -33,6 +33,9 @@ def cargar_configuracion(app: Flask, entorno: str, ajustes: dict | None) -> None
     app.config.from_object(ENTORNOS[entorno])
     app.config.from_prefixed_env()
     app.config.update(ajustes or {})
+    # La variable llega como número de segundos (por ejemplo 900); PyJWT
+    # necesita un intervalo de tiempo (timedelta) para calcular cuándo vence
+    # el token, así que aquí se convierte y se valida una sola vez.
     app.config["JWT_DURACION"] = leer_duracion_del_token(app.config["JWT_DURACION_SEGUNDOS"])
     if not app.testing:
         faltan = [f"FLASK_{c}" for c in CLAVES_OBLIGATORIAS if not app.config.get(c)]
